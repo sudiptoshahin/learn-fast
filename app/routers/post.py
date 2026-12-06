@@ -1,6 +1,6 @@
 # Post Router
 
-from app import models, schemas
+from app import models, schemas, oauth2
 from app.database import get_db
 from fastapi import Response, status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
@@ -20,7 +20,8 @@ async def get_posts(db: Session=Depends(get_db)):
 
 
 @router.post('/', status_code=status.HTTP_201_CREATED, response_model=schemas.Post)
-async def create_post(post: schemas.PostCreate, db: Session=Depends(get_db)):
+async def create_post(post: schemas.PostCreate, db: Session=Depends(get_db), current_user:dict = Depends(oauth2.get_current_user)):
+    print(f'___current_user___: {current_user.email}')
     new_post = models.Post(**post.model_dump())
     db.add(new_post)
     db.commit()
@@ -29,23 +30,17 @@ async def create_post(post: schemas.PostCreate, db: Session=Depends(get_db)):
     return new_post
 
 
-# @router.get('/posts/latest')
-# async def get_latest_post():
-#     post = my_posts[len(my_posts)-1]
-
-#     return {'data': post}
-
-
 @router.get('/{id}', status_code=status.HTTP_200_OK, response_model=schemas.Post)
-async def get_post(id: str, response: Response, db: Session=Depends(get_db)):
+def get_post(id: str, response: Response, db: Session=Depends(get_db), current_user:dict = Depends(oauth2.get_current_user)):
+    print(f'user_id: {current_user}')
     post = db.query(models.Post).filter(models.Post.id == id)
-    
+
     if post.first() == None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Post with id: {id} was not found!"
         )
-    return post
+    return post.first()
 
 
 @router.delete('/{id}', status_code=status.HTTP_204_NO_CONTENT)

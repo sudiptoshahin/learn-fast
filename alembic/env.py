@@ -9,7 +9,7 @@ from app.models import Base
 # access to the values within the .ini file in use.
 config = context.config
 config.set_main_option(
-    'sqlalchemy.url', 'postgresql+psycopg2://sudipto:shahin123@localhost:5432/learn-fastapi'
+    'sqlalchemy.url', 'postgresql+psycopg2://sudipto:shahin123@localhost:5432/simple_fastapi2'
 )
 
 # Interpret the config file for Python logging.

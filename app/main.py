@@ -68,9 +68,4 @@ app.include_router(auth.router)
 async def root():
     return {'message': 'Hello world. Welcome to my API'}
 
-
-
-
-
-
 # 07:14
