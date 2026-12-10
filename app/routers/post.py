@@ -5,7 +5,7 @@ from app.database import get_db
 from fastapi import Response, status, HTTPException, Depends, APIRouter
 from sqlalchemy.orm import Session
 from typing import List, Optional
-
+from sqlalchemy import func
 
 router = APIRouter(
     prefix='/posts',
@@ -13,7 +13,7 @@ router = APIRouter(
 )
 
 
-@router.get('/', status_code=status.HTTP_200_OK, response_model=List[schemas.Post])
+@router.get('/', status_code=status.HTTP_200_OK, response_model=List[schemas.PostOut])
 async def get_posts(
     db: Session=Depends(get_db), 
     # current_user: dict=Depends(oauth2.get_current_user),
@@ -21,8 +21,15 @@ async def get_posts(
     skip: int = 0,
     search: Optional[str] = ''
 ):
+    # specific users all post
     # posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).all()
-    posts = db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+    # posts = db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+    
+    posts = (db.query(models.Post, func.count(models.Vote.user_id).label('votes'))
+            .join(models.Vote, models.Vote.post_id == models.Post.id, isouter=True)
+            .group_by(models.Post.id).filter(models.Post.title.contains(search))
+            .limit(limit)
+            .offset(skip)).all()
 
     return posts
 
@@ -36,16 +43,18 @@ async def create_post(post: schemas.PostCreate, db: Session=Depends(get_db), cur
     db.refresh(new_post)
 
     return new_post
+ 
 
-
-@router.get('/{id}', status_code=status.HTTP_200_OK, response_model=schemas.Post)
+@router.get('/{id}', status_code=status.HTTP_200_OK, response_model=schemas.PostOut)
 def get_post(
     id: str, 
     response: Response, 
     db: Session=Depends(get_db), 
     current_user:dict = Depends(oauth2.get_current_user)
 ):
-    post = db.query(models.Post).filter(models.Post.id == id)
+    # post = db.query(models.Post).filter(models.Post.id == id)
+    post = db.query(models.Post, func.count(models.Vote.user_id).label('votes')).join(
+        models.Vote, models.Vote.post_id == models.Post.id, isouter=True).group_by(models.Post.id).filter(models.Post.id == id)
 
     if post.first() == None:
         raise HTTPException(

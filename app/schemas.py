@@ -1,6 +1,7 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 from datetime import datetime
 from typing import Optional
+from pydantic.types import conint
 
 
 class UserCreate(BaseModel):
@@ -38,6 +39,7 @@ class PostBase(BaseModel):
 class PostCreate(PostBase):
     pass
 
+
 class PostUpdate(PostBase):
     pass
 
@@ -50,3 +52,15 @@ class Post(PostBase):
 
     class Config:
         model_config = {"from_attributes": True}
+
+
+class PostOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    Post: "Post"
+    votes: int
+
+
+class Vote(BaseModel):
+    post_id: int
+    dir: conint(ge=0, le=1)  # dir can only be 0 or 1
