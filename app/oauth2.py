@@ -6,8 +6,9 @@ from sentry_sdk.session import Session
 from app import models, schemas
 from fastapi import Depends, status, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-
 from app.database import get_db
+from config import settings
+
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='login')
 
@@ -17,9 +18,9 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl='login')
 # Expiration Time
 
 # Generate secret key: `openssl rand -hex 32``
-SECRET_KEY = '222c8862dae8c450dbdbce28c6b6b5ca000d9c36a57b2f8f464c108463dd46cf'
-ALGORITHM = 'HS256'
-ACCESS_TOKEN_EXPIRE_MINUITES = 1
+SECRET_KEY = settings.secret_key
+ALGORITHM = settings.algorithm
+ACCESS_TOKEN_EXPIRE_MINUITES = settings.access_token_expire_minutes
 
 
 def create_access_token(data: dict):
